@@ -138,7 +138,7 @@ TextStyle _textStyle(SduiProps p, BuildContext ctx) {
 }
 
 // ---------------------------------------------------------------------------
-// 28 widget builders
+// 29 widget builders
 // ---------------------------------------------------------------------------
 
 Widget _buildText(SduiNode node, SduiBuildContext ctx) {
@@ -263,12 +263,7 @@ Widget _buildButton(SduiNode node, SduiBuildContext ctx) {
   final p = SduiProps(node.props);
   final label = p.getString('label');
   final variant = p.getString('variant', fallback: 'elevated');
-  final platform = p.getString('platform');
   void onTap() => _fireAction('onTap', node, ctx);
-
-  if (platform == 'adaptive') {
-    // Fall through to Material on non-Apple platforms.
-  }
 
   final child = Text(label);
   return switch (variant) {

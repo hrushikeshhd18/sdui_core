@@ -8,6 +8,7 @@ All notable changes to `sdui_core` are documented here.
 - Removed unfinished `WebSocketSduiTransport` (`ws_transport.dart`), `SduiTransport.subscribe()`, and the `web_socket_channel` dependency.
 - Removed unused `SduiDiffer` (`sdui_differ.dart`) and associated diff tests/benchmarks.
 - Removed unfinished `SduiTemplateResolver` (`sdui_template.dart`), `SduiAnimations` (`sdui_animations.dart`), and the `sdui` CLI (`bin/sdui.dart`, `lib/src/cli/`).
+- Removed unused `scrollController` and `physics` parameters from `SduiScreen`.
 
 ### Changed
 - Added `cacheKey` and automatic header-scoped cache key isolation to `SduiCache`, `SduiController`, and `SduiScreen`.

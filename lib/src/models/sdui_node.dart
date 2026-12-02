@@ -1,8 +1,5 @@
-import 'package:flutter/cupertino.dart' show SizedBox;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show SizedBox;
 import 'package:flutter/widgets.dart' show SizedBox;
-import 'package:sdui_core/sdui_core.dart' show SduiProps;
 
 import 'package:sdui_core/src/models/sdui_action.dart';
 import 'package:sdui_core/src/models/sdui_props.dart' show SduiProps;
@@ -26,7 +23,7 @@ sealed class SduiNode with Diagnosticable {
     this.actions = const {},
   });
 
-  /// Stable, server-assigned identifier used for keying and diffing.
+  /// Stable, server-assigned identifier used for widget keying.
   ///
   /// Must be unique across the entire tree. The renderer uses this to avoid
   /// unnecessary rebuilds when the tree is refreshed.

@@ -1,5 +1,4 @@
 import 'package:meta/meta.dart';
-import 'package:sdui_core/sdui_core.dart' show SduiParser;
 import 'package:sdui_core/src/parser/sdui_parser.dart' show SduiParser;
 
 /// A single blocking validation error.

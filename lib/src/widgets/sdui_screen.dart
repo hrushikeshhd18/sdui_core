@@ -52,8 +52,6 @@ class SduiScreen extends StatefulWidget {
     this.onError,
     this.onRefresh,
     this.pullToRefresh = false,
-    this.scrollController,
-    this.physics,
   }) : controller = null;
 
   /// Controlled constructor — an external [SduiController] drives the screen.
@@ -84,8 +82,6 @@ class SduiScreen extends StatefulWidget {
     this.emptyBuilder,
     this.onEvent,
     this.pullToRefresh = false,
-    this.scrollController,
-    this.physics,
   })  : url = controller!.url,
         transport = null,
         headers = null,
@@ -152,12 +148,6 @@ class SduiScreen extends StatefulWidget {
 
   /// Whether to wrap the content in a [RefreshIndicator].
   final bool pullToRefresh;
-
-  /// Optional [ScrollController] for the underlying scroll view.
-  final ScrollController? scrollController;
-
-  /// Optional [ScrollPhysics] for the underlying scroll view.
-  final ScrollPhysics? physics;
 
   @override
   State<SduiScreen> createState() => _SduiScreenState();

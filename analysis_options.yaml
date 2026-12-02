@@ -5,6 +5,11 @@ analyzer:
     missing_required_param: error
     missing_return: error
     invalid_assignment: error
+    # Flutter >=3.47 deprecates package:flutter/material.dart in favour of
+    # package:material_ui, but sdui_core still supports Flutter >=3.22 where
+    # material_ui does not exist. Keep importing flutter/material.dart and
+    # silence the info until the minimum Flutter version is raised to 3.47.
+    deprecated_member_use: ignore
   exclude:
     - '**/*.g.dart'
     - '**/*.freezed.dart'

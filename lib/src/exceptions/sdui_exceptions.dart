@@ -1,4 +1,3 @@
-import 'package:sdui_core/sdui_core.dart' show SduiNode;
 import 'package:sdui_core/src/models/sdui_node.dart' show SduiNode;
 
 /// Base class for all exceptions thrown by `sdui_core`.

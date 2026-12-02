@@ -77,6 +77,19 @@ void main() {
       expect(node.id, 'banner1');
       expect(node.type, 'myapp:banner');
     });
+
+    test('defaults missing version, props, and actions', () {
+      final node = SduiParser.parse({
+        'sdui_version': '1.0',
+        'root': <String, Object?>{
+          'type': 'sdui:text',
+          'id': 'defaults_node',
+        },
+      });
+      expect(node.version, 0);
+      expect(node.props, isEmpty);
+      expect(node.actions, isEmpty);
+    });
   });
 
   group('SduiParser.parse — error path', () {

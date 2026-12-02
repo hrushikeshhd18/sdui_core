@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:sdui_core/sdui_core.dart' show SduiScope;
 
 import 'package:sdui_core/src/exceptions/sdui_exceptions.dart';
 import 'package:sdui_core/src/models/sdui_node.dart';
@@ -49,7 +48,7 @@ class SduiBuildContext {
   /// Returns the pre-built child [Widget]s for [node].
   ///
   /// Parent widget builders must call this instead of rendering children
-  /// manually to preserve the keying and diffing guarantees.
+  /// manually to preserve deterministic widget keying.
   ///
   /// ```dart
   /// Widget myBuilder(SduiNode node, SduiBuildContext ctx) {

@@ -146,14 +146,6 @@ SduiScope(
 flutter test
 ```
 
-## Maintainer's Note
-
-AI-assisted tools are part of my development workflow for `sdui_core`, from exploring implementation approaches to writing and refining code and tests. I use them to speed up iteration, but I make the architectural decisions, review the implementation, investigate failures, and take responsibility for what is released.
-
-The project is built around a typed SDUI node model, schema validation and parsing, widget and action registries, and a controller that manages fetching, caching and screen state. The renderer translates the resulting node tree into native Flutter widgets.
-
-This is an evolving codebase. I care about keeping the implementation understandable, the behavior verifiable, and the public API useful to other Flutter developers. Feedback, reproducible bug reports, and technically critical contributions are welcome.
-
 ## License
 
 MIT — see [LICENSE](LICENSE).

@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:sdui_core/sdui_core.dart' show SduiScreen;
 
 import 'package:sdui_core/src/registry/action_registry.dart';
 import 'package:sdui_core/src/registry/widget_registry.dart';

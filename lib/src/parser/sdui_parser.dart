@@ -160,14 +160,6 @@ abstract final class SduiParser {
       );
     }
 
-    // Unknown types that are not parent-shaped become SduiUnknownNode.
-    // We check this last so that parent-shaped unknown types still work.
-    if (!_knownParentTypes.contains(type)) {
-      // We produce UnknownNode for any type not in the known set AND
-      // that has no children. Widget registry lookup is intentionally
-      // not done here — the renderer handles that.
-    }
-
     return SduiLeafNode(
       id: id,
       type: type,

@@ -40,7 +40,7 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "description": "Stable, server-assigned identifier used for diffing. Must be unique across the entire tree. Prefer snake_case with no spaces."
+          "description": "Stable, server-assigned identifier used for widget keying. Must be unique across the entire tree. Prefer snake_case with no spaces."
         },
         "version": {
           "type": "integer",
