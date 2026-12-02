@@ -5,121 +5,72 @@ All notable changes to `sdui_core` are documented here.
 ## 0.4.0
 
 ### Breaking changes
-- Removed unfinished `WebSocketSduiTransport` (`ws_transport.dart`), `SduiTransport.subscribe()`, and the `web_socket_channel` dependency.
-- Removed unused `SduiDiffer` (`sdui_differ.dart`) and associated diff tests/benchmarks.
-- Removed unfinished `SduiTemplateResolver` (`sdui_template.dart`), `SduiAnimations` (`sdui_animations.dart`), and the `sdui` CLI (`bin/sdui.dart`, `lib/src/cli/`).
-- Removed unused `scrollController` and `physics` parameters from `SduiScreen`.
+- Removed unfinished WebSocket transport, diffing, template resolution, animations, and CLI APIs.
+- Removed `scrollController` and `physics` parameters from `SduiScreen`.
 
 ### Changed
-- Added `cacheKey` and automatic header-scoped cache key isolation to `SduiCache`, `SduiController`, and `SduiScreen`.
-- Updated `SduiScreen.didUpdateWidget` to reload when `headers` or `cacheKey` change.
-- Updated `README.md` and added documentation in `doc/guide.md` and `doc/widgets-and-actions.md`.
-- Documented debounce semantics, `refresh` action wiring (handler-defined), and overlay/middleware interaction in `doc/widgets-and-actions.md`.
+- Added `cacheKey` support and automatic header-based cache isolation.
+- `SduiScreen` now reloads when headers or `cacheKey` change.
+- Clarified that `refresh` actions require a registered handler; they do not automatically call `SduiController.refresh()`.
 
 ### Fixed
-- Overlay actions (`show_bottom_sheet`, `show_dialog`) now run through the action middleware chain and honour `debounceMs` instead of short-circuiting before both.
-- Concurrent `SduiController` fetches no longer race: a slower (stale) response can no longer overwrite a newer one — out-of-order responses are dropped via a fetch generation guard.
-- A failed action handler now rolls back the debounce window so an immediate retry is not swallowed; failed attempts previously consumed the window and reported success on retry.
-- Corrected the `refresh` action comment: it is **not** auto-wired to `SduiController.refresh()`; register a handler for `action.event` or call `controller.refresh()` yourself.
+- Overlay actions now respect middleware and debounce configuration.
+- Prevented stale responses from overwriting newer results during concurrent refreshes.
+- Fixed debounce handling so failed actions can be retried immediately.
 
 ## 0.3.2
 
 ### Added
-- Added nine form widget builders through `createFormWidgets()`, registered automatically by `SduiScope`:
-  - `sdui:text_field`
-  - `sdui:checkbox`
-  - `sdui:checkbox_list_tile`
-  - `sdui:radio`
-  - `sdui:radio_list_tile`
-  - `sdui:slider`
-  - `sdui:range_slider`
-  - `sdui:switch`
-  - `sdui:dropdown`
-- Added `SduiErrorBoundary`, which catches Flutter build errors within its subtree and supports an `onError` callback.
-- Added `sdui:error_boundary` for declaring error boundaries in JSON.
-- Added JSON Schema draft-07 definitions in `schema/v1.json` and `schema/v2.json`.
-- Added `SduiSchemaMigrator.migrate()` for non-mutating, idempotent v1-to-v2 migration.
-
-### Changed
-- Added support for `sdui_version: "2.0"` in the parser and validator.
-- Version 2 payloads require an explicit `version` on every node.
-- Root-level `metadata` is optional.
-- Renderer builder exceptions are handled at the individual node level; in debug mode an error tile is displayed, and in release mode the affected node collapses to `SizedBox.shrink()`.
+- Added nine form widgets, including text fields, checkboxes, radio buttons, sliders, switches, and dropdowns.
+- Added JSON-defined error boundaries with `SduiErrorBoundary`.
+- Added JSON Schema v2 support and schema migration from v1.
+- Added node-level error isolation during widget rendering.
 
 ## 0.3.1
 
-### Fixed
-- Added `SduiWidgetRegistry.configureDefaultFactory()` so `SduiScope` initializes default builders and merges them into `SduiWidgetRegistry.defaults`.
-- Updated `SduiScope` default initialization to include core, Material, and Cupertino widget builders.
-- Updated `sdui:bottom_sheet` and `sdui:dialog` to render inside Flutter modal overlays instead of inline.
-- Added overlay callback wiring via `SduiActionRegistry.withOverlayCallback()`.
-- Connected `show_bottom_sheet`, `show_dialog`, and `dismiss_bottom_sheet` actions to modal overlays and `Navigator.pop()`.
-
-### Example
-- Updated the example registry setup to use `SduiWidgetRegistry.withDefaults()`.
+### Added
+- Added default Material, Cupertino, and core widget registration through `SduiScope`.
+- Added modal overlay support for dialogs and bottom sheets.
 
 ## 0.3.0
 
 ### Added
-- **Controller API**:
-  - Added `SduiController`, a `ChangeNotifier` for managing SDUI fetching, parsing, caching, and screen state.
-  - Added `SduiScreen.controlled(controller:)` for supplying an externally managed controller.
-  - Added `patchNode(nodeId, props)` for applying local property overrides.
-  - Added `clearPatch()` and `clearAllPatches()` to remove overrides.
-  - Added `refresh()` for programmatic reloads.
-  - Exposed `effectiveNode` for observing the rendered node tree.
-- **Reactive bindings**:
-  - Added `SduiBindings` and `SduiBindingsNotifier` for injecting observable values into the SDUI tree.
-  - Extended `visible_if` to support `binding.*` expressions alongside `props.*`.
-- **Navigation**:
-  - Added `navigatorKey` to `SduiScope` and exposed it through `SduiBuildContext` and `SduiActionContext`.
-  - Updated built-in navigation actions to use the configured navigator key when available.
-
-### Fixed
-- Added mounted-context guards before accessing `Navigator` and `ScaffoldMessenger` in built-in action handlers.
+- Introduced `SduiController` and `SduiScreen.controlled()` for external state management.
+- Added optimistic UI updates through `patchNode()` and patch clearing APIs.
+- Added reactive bindings with `SduiBindings` and `SduiBindingsNotifier`.
+- Added binding-based conditional rendering through `visible_if`.
+- Added configurable navigation through `navigatorKey`.
 
 ## 0.2.3
 
 ### Changed
-- Replaced `dart:isolate` / `Isolate.run()` in `SduiParser.parseString()` with Flutter's `compute()`.
-- Updated README integration examples and documentation.
+- Improved background JSON parsing using Flutter's `compute()`.
 
 ## 0.2.2
 
 ### Changed
-- Replaced `cached_network_image` with Flutter's built-in `Image.network` in the `sdui:image` builder.
-- Removed `cached_network_image` from package dependencies while keeping loading and error placeholder builders.
-
-## 0.2.1
-
-### Changed
-- Updated package documentation and README presentation.
+- Replaced `cached_network_image` with Flutter's built-in `Image.network`, removing the additional dependency.
 
 ## 0.2.0
 
 ### Breaking changes
-- Removed singleton accessors from `SduiWidgetRegistry` and `SduiActionRegistry`; registries are instantiated directly and supplied through `SduiScope`.
-- Renamed `SduiParser.parseAsync` to `SduiParser.parseString`.
-- Changed `SduiWidgetRegistry.resolve()` to require the named `nodePath` parameter.
+- Reworked registry initialization to use explicitly configured widget and action registries.
+- Renamed `SduiParser.parseAsync()` to `SduiParser.parseString()`.
+- Updated `SduiWidgetRegistry.resolve()` to require `nodePath`.
 
 ### Added
-- **Transport**: Added the `SduiTransport` interface, `HttpSduiTransport` (timeouts, headers, retry count, retry delay), and `WebSocketSduiTransport` (stream subscription and reconnection configuration).
-- **Caching**: Added `SduiCache` backed by `shared_preferences` and added `SduiCacheException`.
-- **Validation and parsing**: Added `SduiValidator`, structured validation error codes, and `SduiParser.validate()`.
-- **Tree utilities**: Added `SduiDiffer` and `SduiProps`.
-- **Rendering**: Added `SduiTheme`, `visible_if` conditional rendering, `SduiWidget`, and `SduiDebugOverlay`.
-- **Screen state**: Added explicit `SduiScreenState` lifecycle states, `onLoad`/`onError`/`onEvent`/`onRefresh` callbacks, `pullToRefresh`, and `emptyBuilder`.
-- **Actions**: Added `SduiActionRegistry.addMiddleware()`, `withEventInterceptor()`, and `SduiAction.debounceMs`.
-- **Widget builders**: Added namespace wildcard resolution, `createMaterialWidgets()`, `createCupertinoWidgets()`, and additional core layout/display widgets.
-- **Utilities**: Added `SduiLogger`, `SduiIcons`, `SduiColorParsing`, and `SduiContextExtension`.
+- Introduced HTTP transport and configurable network requests.
+- Added caching, validation, and structured exceptions.
+- Added JSON parsing and typed SDUI node trees.
+- Added conditional rendering, theming, and debugging utilities.
+- Added action middleware, event interception, and debouncing.
+- Expanded core, Material, and Cupertino widget builders.
 
 ## 0.1.0
 
 ### Initial release
-- Added JSON-based server-driven UI rendering using native Flutter widgets.
-- Added `SduiParser` for converting JSON payloads into typed `SduiNode` trees, including background parsing via isolates.
-- Added `SduiKeyManager` for deterministic widget keys and `SduiScope` for providing widget and action registries.
-- Added core widget builders for text, images, containers, layouts, buttons, icons, lists, grids, cards, and spacing/alignment helpers.
-- Added built-in actions (`navigate`, `open_url`, `show_snackbar`, `copy_to_clipboard`, `dispatch`).
-- Added sealed `SduiException` subtypes for parse, version, network, widget resolution, and action errors.
-- Added configurable periodic refresh via `SduiScreen.refreshInterval`.
+- Introduced JSON-based server-driven UI rendering with native Flutter widgets.
+- Added JSON parsing, widget registries, and action handling.
+- Added core layout, display, and interaction widgets.
+- Added built-in navigation, snackbar, clipboard, and dispatch actions.
+- Added configurable screen refresh and error handling.
