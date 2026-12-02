@@ -14,6 +14,13 @@ All notable changes to `sdui_core` are documented here.
 - Added `cacheKey` and automatic header-scoped cache key isolation to `SduiCache`, `SduiController`, and `SduiScreen`.
 - Updated `SduiScreen.didUpdateWidget` to reload when `headers` or `cacheKey` change.
 - Updated `README.md` and added documentation in `doc/guide.md` and `doc/widgets-and-actions.md`.
+- Documented debounce semantics, `refresh` action wiring (handler-defined), and overlay/middleware interaction in `doc/widgets-and-actions.md`.
+
+### Fixed
+- Overlay actions (`show_bottom_sheet`, `show_dialog`) now run through the action middleware chain and honour `debounceMs` instead of short-circuiting before both.
+- Concurrent `SduiController` fetches no longer race: a slower (stale) response can no longer overwrite a newer one — out-of-order responses are dropped via a fetch generation guard.
+- A failed action handler now rolls back the debounce window so an immediate retry is not swallowed; failed attempts previously consumed the window and reported success on retry.
+- Corrected the `refresh` action comment: it is **not** auto-wired to `SduiController.refresh()`; register a handler for `action.event` or call `controller.refresh()` yourself.
 
 ## 0.3.2
 

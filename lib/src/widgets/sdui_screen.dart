@@ -102,8 +102,6 @@ class SduiScreen extends StatefulWidget {
   /// and does not own the fetch lifecycle.
   final SduiController? controller;
 
-  // ── Transport / fetch params (ignored when [controller] is set) ──────────
-
   /// Transport implementation. Defaults to `HttpSduiTransport`.
   final SduiTransport? transport;
 
@@ -121,8 +119,6 @@ class SduiScreen extends StatefulWidget {
 
   /// Whether to parse JSON in a background isolate. Default `true`.
   final bool parseInIsolate;
-
-  // ── View params (always applied) ─────────────────────────────────────────
 
   /// Replaces the default [CircularProgressIndicator] while loading.
   final WidgetBuilder? loadingBuilder;
@@ -323,8 +319,6 @@ class _SduiScreenState extends State<SduiScreen> {
         return const SduiActionResult.success();
       };
 }
-
-// ── Default error widget ─────────────────────────────────────────────────────
 
 class _DefaultErrorWidget extends StatelessWidget {
   const _DefaultErrorWidget({required this.error});

@@ -195,12 +195,9 @@ Widget _buildRadio(SduiNode node, SduiBuildContext ctx) {
   final groupValue = p.getString('groupValue');
   final enabled = p.getBool('enabled', fallback: true);
 
-  // ignore: deprecated_member_use
   return Radio<String>(
     value: value,
-    // ignore: deprecated_member_use
     groupValue: groupValue,
-    // ignore: deprecated_member_use
     onChanged: enabled ? (_) => _fire('onChange', node, ctx) : null,
   );
 }
@@ -233,14 +230,11 @@ Widget _buildRadioListTile(SduiNode node, SduiBuildContext ctx) {
   final groupValue = p.getString('groupValue');
   final enabled = p.getBool('enabled', fallback: true);
 
-  // ignore: deprecated_member_use
   return RadioListTile<String>(
     title: Text(title),
     subtitle: subtitle != null ? Text(subtitle) : null,
     value: value,
-    // ignore: deprecated_member_use
     groupValue: groupValue,
-    // ignore: deprecated_member_use
     onChanged: enabled ? (_) => _fire('onChange', node, ctx) : null,
   );
 }
@@ -421,10 +415,6 @@ Widget _buildDropdown(SduiNode node, SduiBuildContext ctx) {
         : null,
   );
 }
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 TextInputType _parseKeyboardType(String keyboardType) {
   switch (keyboardType) {

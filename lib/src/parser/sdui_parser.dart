@@ -118,10 +118,6 @@ abstract final class SduiParser {
   static SduiValidationResult validate(Map<String, Object?> json) =>
       SduiValidator.validate(json);
 
-  // ---------------------------------------------------------------------------
-  // Internal helpers
-  // ---------------------------------------------------------------------------
-
   static SduiNode _parseNode(Map<String, Object?> json, String path) {
     final type = json['type']! as String;
     final id = json['id']! as String;

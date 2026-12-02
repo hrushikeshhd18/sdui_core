@@ -27,8 +27,6 @@ sealed class SduiException implements Exception {
   String toString() => '[$code] $message\nHint: $hint';
 }
 
-// ---------------------------------------------------------------------------
-
 /// Thrown when a node's JSON cannot be parsed into a valid [SduiNode].
 final class SduiParseException extends SduiException {
   /// Creates a [SduiParseException].
@@ -52,8 +50,6 @@ final class SduiParseException extends SduiException {
   String toString() => '[$code] Parse error at "$path": $message\nHint: $hint';
 }
 
-// ---------------------------------------------------------------------------
-
 /// Thrown when the payload declares an unsupported `sdui_version`.
 final class SduiVersionException extends SduiException {
   /// Creates a [SduiVersionException].
@@ -74,8 +70,6 @@ final class SduiVersionException extends SduiException {
   /// The versions this engine can handle.
   final List<String> supportedVersions;
 }
-
-// ---------------------------------------------------------------------------
 
 /// Thrown when an HTTP request to fetch a layout fails.
 final class SduiNetworkException extends SduiException {
@@ -102,8 +96,6 @@ final class SduiNetworkException extends SduiException {
     return '[SDUI_003] Network error$code for "$url": $message\nHint: $hint';
   }
 }
-
-// ---------------------------------------------------------------------------
 
 /// Thrown when the renderer encounters a node type with no registered builder
 /// and no fallback is configured.
@@ -132,8 +124,6 @@ final class SduiUnknownWidgetException extends SduiException {
       '[SDUI_004] Unknown widget "$type" at "$path"\nHint: $hint';
 }
 
-// ---------------------------------------------------------------------------
-
 /// Thrown when an action handler encounters an error during execution.
 final class SduiActionException extends SduiException {
   /// Creates a [SduiActionException].
@@ -153,8 +143,6 @@ final class SduiActionException extends SduiException {
   String toString() =>
       '[SDUI_005] Action error for "$actionName": $message\nHint: $hint';
 }
-
-// ---------------------------------------------------------------------------
 
 /// Thrown when a cache operation fails (e.g. serialization error).
 final class SduiCacheException extends SduiException {

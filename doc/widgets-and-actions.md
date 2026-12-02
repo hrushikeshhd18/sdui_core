@@ -103,7 +103,11 @@ Form widgets dispatch the node's configured `onChange` / `onSubmitted` action de
 | `show_dialog` | Opens `showDialog` in `SduiScreen` | `content` (SDUI node map) |
 | `dismiss_bottom_sheet` | Calls `ctx.navigator?.pop()` | — |
 | `dispatch` | Invokes handler registered for `action.event` | Handler-defined |
-| `refresh` | Action type constant; routes to handler for `action.event` | Handler-defined |
+| `refresh` | Falls through to a handler for `action.event` — **not** auto-wired to `SduiController.refresh()`; register a handler or call `controller.refresh()` yourself | Handler-defined |
+
+### Debounce
+
+Actions may set `debounceMs`. Within the window after a **successful** dispatch of the same `event`, further dispatches return success without running handlers or middleware. A **failed** attempt rolls the window back so the user can retry immediately. Debounce state is keyed by `event` only — two nodes sharing an event name share one window. Overlay actions (`show_bottom_sheet`, `show_dialog`) honour `debounceMs` and run through middleware like any other action. The screen-level `onEvent` analytics callback still fires for debounced attempts (before the debounce check).
 
 ### Overlay payload example
 

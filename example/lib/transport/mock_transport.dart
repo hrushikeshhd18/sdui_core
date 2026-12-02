@@ -79,10 +79,6 @@ J _pad(String id, J child, {num? h, num? v}) => {
       'children': [child],
     };
 
-// ---------------------------------------------------------------------------
-// 1. Quick-Commerce Home
-// ---------------------------------------------------------------------------
-
 J _home() => _root([
       // Hero banner via custom myapp:banner widget
       {
@@ -223,10 +219,6 @@ J _product(String id, String name, String price, String img) => {
       ],
     };
 
-// ---------------------------------------------------------------------------
-// 2. Form Widget Showcase
-// ---------------------------------------------------------------------------
-
 J _forms() => _root([
       _heading('f_h', 'Widget Showcase'),
       _caption('f_sub', 'All SDUI form widgets in action'),
@@ -287,10 +279,6 @@ J _btn(String id, String label, String variant) => {
       'version': 1,
       'props': {'label': label, 'variant': variant},
     };
-
-// ---------------------------------------------------------------------------
-// 3. Error Boundary Demo
-// ---------------------------------------------------------------------------
 
 J _errors() => _root([
       _heading('e_h', 'Error Boundary Demo'),

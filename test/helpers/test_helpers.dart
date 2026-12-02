@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sdui_core/sdui_core.dart';
 
-// ---------------------------------------------------------------------------
-// Canonical test payloads
-// ---------------------------------------------------------------------------
-
 /// Minimal valid SDUI payload — column root, no children.
 const kMinimalPayload = <String, Object?>{
   'sdui_version': '1.0',
@@ -102,10 +98,6 @@ const kGridPayload = <String, Object?>{
     ],
   },
 };
-
-// ---------------------------------------------------------------------------
-// Test helpers
-// ---------------------------------------------------------------------------
 
 /// Creates a [SduiBuildContext] pre-wired for testing.
 SduiBuildContext testBuildContext(

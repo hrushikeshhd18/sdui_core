@@ -76,10 +76,6 @@ abstract final class SduiSchemaMigrator {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Internal
-  // ---------------------------------------------------------------------------
-
   static Map<String, Object?> _migrateV1ToV2(
     Map<String, Object?> payload,
   ) {

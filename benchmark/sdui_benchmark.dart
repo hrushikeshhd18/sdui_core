@@ -45,10 +45,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sdui_core/sdui_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// ---------------------------------------------------------------------------
-// Payload generators
-// ---------------------------------------------------------------------------
-
 Map<String, Object?> _makePayload(int nodeCount) {
   final children = <Map<String, Object?>>[];
   for (var i = 0; i < nodeCount - 1; i++) {
@@ -124,10 +120,6 @@ Map<String, Object?> _makeRealisticPayload() => {
       },
     };
 
-// ---------------------------------------------------------------------------
-// Benchmark runner
-// ---------------------------------------------------------------------------
-
 Duration _time(void Function() fn) {
   final sw = Stopwatch()..start();
   fn();
@@ -149,10 +141,6 @@ void _printRow(String label, int n, Duration d) {
     '  ${label.padRight(46)} n=$n    ${ms.toStringAsFixed(2).padLeft(8)} ms',
   );
 }
-
-// ---------------------------------------------------------------------------
-// Tests / benchmarks
-// ---------------------------------------------------------------------------
 
 void main() {
   const warmupRuns = 3;

@@ -8,10 +8,6 @@ import 'package:sdui_core/src/utils/sdui_icons.dart';
 import 'package:sdui_core/src/widgets/sdui_error_boundary.dart';
 import 'package:sdui_core/src/widgets/sdui_theme.dart';
 
-// ---------------------------------------------------------------------------
-// Public entry point
-// ---------------------------------------------------------------------------
-
 /// Returns all 29 built-in core widget builders.
 ///
 /// Register once at startup:
@@ -37,7 +33,6 @@ Map<String, SduiWidgetBuilder> createCoreWidgets() => {
       'sdui:expanded': _buildExpanded,
       'sdui:visibility': _buildVisibility,
       'sdui:inkwell': _buildInkWell,
-      // New in v0.1.0
       'sdui:safe_area': _buildSafeArea,
       'sdui:aspect_ratio': _buildAspectRatio,
       'sdui:fitted_box': _buildFittedBox,
@@ -50,10 +45,6 @@ Map<String, SduiWidgetBuilder> createCoreWidgets() => {
       'sdui:chip': _buildChip,
       'sdui:error_boundary': _buildErrorBoundary,
     };
-
-// ---------------------------------------------------------------------------
-// Action helper
-// ---------------------------------------------------------------------------
 
 Future<void> _fireAction(
   String actionKey,
@@ -70,10 +61,6 @@ Future<void> _fireAction(
   );
   await ctx.actionRegistry.dispatch(action.event, action, actionCtx);
 }
-
-// ---------------------------------------------------------------------------
-// Text style helper
-// ---------------------------------------------------------------------------
 
 TextStyle _textStyle(SduiProps p, BuildContext ctx) {
   final named = p.getString('style');
@@ -136,10 +123,6 @@ TextStyle _textStyle(SduiProps p, BuildContext ctx) {
     decoration: p.getBool('underline') ? TextDecoration.underline : null,
   );
 }
-
-// ---------------------------------------------------------------------------
-// 29 widget builders
-// ---------------------------------------------------------------------------
 
 Widget _buildText(SduiNode node, SduiBuildContext ctx) {
   final p = SduiProps(node.props);

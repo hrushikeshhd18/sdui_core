@@ -20,10 +20,6 @@ final class SduiProps {
 
   final Map<String, Object?> _map;
 
-  // ---------------------------------------------------------------------------
-  // String
-  // ---------------------------------------------------------------------------
-
   /// Returns the string value for [key], or [fallback] if missing or not a string.
   String getString(String key, {String fallback = ''}) {
     final v = _map[key];
@@ -35,10 +31,6 @@ final class SduiProps {
     final v = _map[key];
     return v is String ? v : null;
   }
-
-  // ---------------------------------------------------------------------------
-  // Numbers
-  // ---------------------------------------------------------------------------
 
   /// Returns the double value for [key], or [fallback] if missing.
   double getDouble(String key, {double fallback = 0.0}) {
@@ -60,10 +52,6 @@ final class SduiProps {
     return fallback;
   }
 
-  // ---------------------------------------------------------------------------
-  // Bool
-  // ---------------------------------------------------------------------------
-
   /// Returns the bool value for [key], or [fallback] if missing.
   bool getBool(String key, {bool fallback = false}) {
     final v = _map[key];
@@ -71,10 +59,6 @@ final class SduiProps {
     if (v is String) return v == 'true';
     return fallback;
   }
-
-  // ---------------------------------------------------------------------------
-  // Color — accepts '#RRGGBB', '#AARRGGBB', or int 0xAARRGGBB
-  // ---------------------------------------------------------------------------
 
   /// Returns a [Color] for [key].
   ///
@@ -112,10 +96,6 @@ final class SduiProps {
         return null;
     }
   }
-
-  // ---------------------------------------------------------------------------
-  // EdgeInsets
-  // ---------------------------------------------------------------------------
 
   /// Returns [EdgeInsets] for [key].
   ///
@@ -155,10 +135,6 @@ final class SduiProps {
     return EdgeInsets.fromLTRB(l ?? 0, t ?? 0, r ?? 0, b ?? 0);
   }
 
-  // ---------------------------------------------------------------------------
-  // BorderRadius
-  // ---------------------------------------------------------------------------
-
   /// Returns [BorderRadius] for [key].
   ///
   /// Accepts a single double (circular) or a map with `tl`, `tr`, `bl`, `br`.
@@ -181,10 +157,6 @@ final class SduiProps {
     return fallback;
   }
 
-  // ---------------------------------------------------------------------------
-  // Alignment
-  // ---------------------------------------------------------------------------
-
   /// Returns an [Alignment] for [key] from a named string.
   ///
   /// Supported values: `center`, `topLeft`, `topCenter`, `topRight`,
@@ -202,10 +174,6 @@ final class SduiProps {
         'bottomRight' => Alignment.bottomRight,
         _ => fallback,
       };
-
-  // ---------------------------------------------------------------------------
-  // Layout enums
-  // ---------------------------------------------------------------------------
 
   /// Returns a [MainAxisAlignment] from a named string prop.
   MainAxisAlignment getMainAxisAlignment(
@@ -270,10 +238,6 @@ final class SduiProps {
   }) =>
       (_map[key] as String? ?? '') == 'min' ? MainAxisSize.min : fallback;
 
-  // ---------------------------------------------------------------------------
-  // Nested & collections
-  // ---------------------------------------------------------------------------
-
   /// Returns a nested [SduiProps] for [key], or an empty props if missing.
   SduiProps getNested(String key) {
     final v = _map[key];
@@ -287,10 +251,6 @@ final class SduiProps {
     if (v is! List) return const [];
     return v.map(mapper).toList();
   }
-
-  // ---------------------------------------------------------------------------
-  // Raw access
-  // ---------------------------------------------------------------------------
 
   /// Returns the raw value for [key].
   Object? operator [](String key) => _map[key];

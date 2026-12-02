@@ -184,34 +184,73 @@ final class SduiActionRegistry {
     String eventName,
     SduiAction action,
     SduiActionContext ctx,
-  ) async {
-    // Debounce check.
-    if (action.debounceMs != null) {
+  ) =>
+      _dispatchThroughChain(
+        action,
+        ctx,
+        eventName: eventName,
+        terminal: _executeBuiltIn,
+      );
+
+  /// Runs [action] through debounce + this registry's middleware chain, then
+  /// invokes [terminal] as the final step.
+  ///
+  /// Used by [dispatch] and by [_OverlayRegistry] so overlay actions still
+  /// observe debounce and middleware registered on the underlying registry.
+  Future<SduiActionResult> _dispatchThroughChain(
+    SduiAction action,
+    SduiActionContext ctx, {
+    required String eventName,
+    required Future<SduiActionResult> Function(SduiAction, SduiActionContext)
+        terminal,
+  }) async {
+    // Debounce check — record the attempt optimistically so concurrent
+    // dispatches within the window are also swallowed, but roll back if the
+    // handler fails so an immediate retry is not blocked.
+    final debounceMs = action.debounceMs;
+    DateTime? rolledBackTo;
+    var recorded = false;
+    if (debounceMs != null && debounceMs > 0) {
       final last = _lastFired[eventName];
       if (last != null) {
         final elapsed = DateTime.now().difference(last).inMilliseconds;
-        if (elapsed < action.debounceMs!) {
+        if (elapsed < debounceMs) {
           SduiLogger.action(
-            'Debounced "$eventName" (${elapsed}ms < ${action.debounceMs}ms)',
+            'Debounced "$eventName" (${elapsed}ms < ${debounceMs}ms)',
           );
           return const SduiActionResult.success();
         }
       }
+      rolledBackTo = last;
       _lastFired[eventName] = DateTime.now();
+      recorded = true;
+    }
+
+    void rollbackDebounce() {
+      if (!recorded) return;
+      if (rolledBackTo == null) {
+        _lastFired.remove(eventName);
+      } else {
+        _lastFired[eventName] = rolledBackTo;
+      }
     }
 
     SduiLogger.action('Dispatch "$eventName" via ${action.type}');
 
-    // Build the middleware-wrapped execution.
-    Future<SduiActionResult> execute() => _executeBuiltIn(action, ctx);
-
     final chain =
         _middlewares.reversed.fold<Future<SduiActionResult> Function()>(
-      execute,
+      () => terminal(action, ctx),
       (next, mw) => () => mw(action, ctx, next),
     );
 
-    return chain();
+    try {
+      final result = await chain();
+      if (!result.isSuccess) rollbackDebounce();
+      return result;
+    } catch (_) {
+      rollbackDebounce();
+      rethrow;
+    }
   }
 
   Future<SduiActionResult> _executeBuiltIn(
@@ -255,9 +294,12 @@ final class SduiActionRegistry {
         ctx.navigator?.pop();
         return const SduiActionResult.success();
 
-      // show_bottom_sheet, show_dialog, and refresh fall through to custom
-      // dispatch — SduiScreen wraps the registry with withOverlayCallback to
-      // handle overlays, and SduiController owns the refresh logic.
+      // show_bottom_sheet and show_dialog are handled by the overlay callback
+      // injected via withOverlayCallback (SduiScreen) when present.
+      //
+      // refresh is a no-op built-in: SduiController.refresh() is NOT wired
+      // automatically. Register a custom handler for action.event (or call
+      // controller.refresh() yourself) to react to refresh actions.
       case SduiActionType.showBottomSheet:
       case SduiActionType.showDialog:
       case SduiActionType.refresh:
@@ -280,13 +322,12 @@ final class SduiActionRegistry {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Private interceptor — lives in the same library to extend the final class.
-// ---------------------------------------------------------------------------
-
-// Intercepts overlay action types before they reach the built-in handler.
-// Renderer-specific logic lives in the callback injected by SduiScreen so
-// this class stays import-free of the renderer layer.
+// Intercepts overlay action types so show_bottom_sheet and show_dialog can
+// be rendered by a renderer-aware callback injected from SduiScreen.
+//
+// Overlay actions run through the DELEGATE's debounce + middleware chain
+// (via _dispatchThroughChain) before the callback; non-overlay actions are
+// fully delegated to the wrapped registry.
 final class _OverlayRegistry extends SduiActionRegistry {
   _OverlayRegistry({
     required SduiActionRegistry delegate,
@@ -304,7 +345,12 @@ final class _OverlayRegistry extends SduiActionRegistry {
   ) {
     if (action.type == SduiActionType.showBottomSheet ||
         action.type == SduiActionType.showDialog) {
-      return callback(action, ctx);
+      return _delegate._dispatchThroughChain(
+        action,
+        ctx,
+        eventName: eventName,
+        terminal: callback,
+      );
     }
     return _delegate.dispatch(eventName, action, ctx);
   }

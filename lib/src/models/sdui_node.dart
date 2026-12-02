@@ -73,8 +73,6 @@ sealed class SduiNode with Diagnosticable {
   int get hashCode;
 }
 
-// ---------------------------------------------------------------------------
-
 /// A terminal node that renders a single widget with no children.
 @immutable
 final class SduiLeafNode extends SduiNode {
@@ -118,8 +116,6 @@ final class SduiLeafNode extends SduiNode {
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) =>
       'SduiLeafNode(id: $id, type: $type, v$version)';
 }
-
-// ---------------------------------------------------------------------------
 
 /// A layout node that owns an ordered list of child [SduiNode]s.
 @immutable
@@ -177,8 +173,6 @@ final class SduiParentNode extends SduiNode {
   String toString({DiagnosticLevel minLevel = DiagnosticLevel.info}) =>
       'SduiParentNode(id: $id, type: $type, v$version, children: ${children.length})';
 }
-
-// ---------------------------------------------------------------------------
 
 /// Placeholder for a node whose `type` has no registered builder.
 ///

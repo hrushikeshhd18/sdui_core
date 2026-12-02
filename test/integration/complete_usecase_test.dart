@@ -5,10 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/mock_transport.dart';
 
-// ---------------------------------------------------------------------------
-// A realistic quick-commerce payload exercising the full feature surface.
-// ---------------------------------------------------------------------------
-
 Map<String, Object?> _ecommercePayload({
   bool showBanner = true,
   bool includeBroken = false,

@@ -117,8 +117,6 @@ final class SduiController extends ChangeNotifier {
   /// Called each time a manual [refresh] is triggered.
   final VoidCallback? onRefresh;
 
-  // ── Internal state ───────────────────────────────────────────────────────
-
   final SduiTransport _transport;
   final bool _ownsTransport;
 
@@ -129,9 +127,10 @@ final class SduiController extends ChangeNotifier {
   bool _firstLoadDone = false;
   bool _disposed = false;
   Timer? _refreshTimer;
+  // Monotonic fetch generation — responses from an older in-flight fetch are
+  // dropped so a slower (stale) response cannot overwrite a newer one.
+  int _fetchGeneration = 0;
   final Map<String, Map<String, Object?>> _patches = {};
-
-  // ── Public state ─────────────────────────────────────────────────────────
 
   /// Current lifecycle state of the screen.
   SduiScreenState get state => _state;
@@ -154,8 +153,6 @@ final class SduiController extends ChangeNotifier {
     return _applyPatches(_node!);
   }
 
-  // ── Lifecycle ────────────────────────────────────────────────────────────
-
   /// Starts the cache-first fetch lifecycle.
   ///
   /// Idempotent — subsequent calls before the first response arrives are
@@ -175,8 +172,6 @@ final class SduiController extends ChangeNotifier {
     onRefresh?.call();
     await _fetch();
   }
-
-  // ── Optimistic updates ───────────────────────────────────────────────────
 
   /// Merges [propsOverrides] into the props of the node identified by [nodeId].
   ///
@@ -207,8 +202,6 @@ final class SduiController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Disposal ─────────────────────────────────────────────────────────────
-
   @override
   void dispose() {
     _disposed = true;
@@ -217,15 +210,14 @@ final class SduiController extends ChangeNotifier {
     super.dispose();
   }
 
-  // ── Private ───────────────────────────────────────────────────────────────
-
   void _scheduleRefresh() {
-    if (refreshInterval == null) return;
+    if (_disposed || refreshInterval == null) return;
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(refreshInterval!, (_) => _fetch());
   }
 
   Future<void> _loadFromCacheThenFetch() async {
+    final startGeneration = _fetchGeneration;
     if (enableCache && SduiCache.isInitialized) {
       try {
         final cached = await SduiCache.instance.get(
@@ -233,7 +225,9 @@ final class SduiController extends ChangeNotifier {
           cacheKey: cacheKey,
           headers: headers,
         );
-        if (cached != null && !_disposed) {
+        if (cached != null &&
+            !_disposed &&
+            _fetchGeneration == startGeneration) {
           final node = SduiParser.parse(cached);
           _setState(state: SduiScreenState.loadingWithCache, node: node);
         }
@@ -247,6 +241,8 @@ final class SduiController extends ChangeNotifier {
   Future<void> _fetch() async {
     if (_disposed) return;
 
+    final generation = ++_fetchGeneration;
+
     final isResuming = _state == SduiScreenState.success ||
         _state == SduiScreenState.loadingWithCache ||
         _state == SduiScreenState.errorWithCache;
@@ -257,23 +253,27 @@ final class SduiController extends ChangeNotifier {
     try {
       final map = await _transport.fetch(url, headers: headers);
 
+      // A newer fetch started while this one was in flight — drop the stale
+      // response so it cannot overwrite fresher data.
+      if (_disposed || generation != _fetchGeneration) return;
+
       if (enableCache) {
         _writeCache(map); // intentionally unawaited
       }
 
       final node = await _parseNode(map);
 
-      if (!_disposed) {
-        final isEmpty = node is SduiParentNode && node.children.isEmpty;
-        _setState(
-          state: isEmpty ? SduiScreenState.empty : SduiScreenState.success,
-          node: node,
-          clearError: true,
-        );
-        if (!_firstLoadDone) {
-          _firstLoadDone = true;
-          onLoad?.call();
-        }
+      if (_disposed || generation != _fetchGeneration) return;
+
+      final isEmpty = node is SduiParentNode && node.children.isEmpty;
+      _setState(
+        state: isEmpty ? SduiScreenState.empty : SduiScreenState.success,
+        node: node,
+        clearError: true,
+      );
+      if (!_firstLoadDone) {
+        _firstLoadDone = true;
+        onLoad?.call();
       }
     } on SduiException catch (e, st) {
       SduiLogger.error(
@@ -281,15 +281,14 @@ final class SduiController extends ChangeNotifier {
         error: e,
         stackTrace: st,
       );
+      if (_disposed || generation != _fetchGeneration) return;
       onError?.call(e);
-      if (!_disposed) {
-        _setState(
-          state: _node != null
-              ? SduiScreenState.errorWithCache
-              : SduiScreenState.error,
-          error: e,
-        );
-      }
+      _setState(
+        state: _node != null
+            ? SduiScreenState.errorWithCache
+            : SduiScreenState.error,
+        error: e,
+      );
     } on Exception catch (e, st) {
       final ex = SduiNetworkException(url: url, message: e.toString());
       SduiLogger.error(
@@ -297,15 +296,14 @@ final class SduiController extends ChangeNotifier {
         error: e,
         stackTrace: st,
       );
+      if (_disposed || generation != _fetchGeneration) return;
       onError?.call(ex);
-      if (!_disposed) {
-        _setState(
-          state: _node != null
-              ? SduiScreenState.errorWithCache
-              : SduiScreenState.error,
-          error: ex,
-        );
-      }
+      _setState(
+        state: _node != null
+            ? SduiScreenState.errorWithCache
+            : SduiScreenState.error,
+        error: ex,
+      );
     }
   }
 
